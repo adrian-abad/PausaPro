@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAUSA PRO — Sistema de Gestión Académica</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES
+═══════════════════════════════════════ */
+:root {
+  --crema:        #F9F6F1;
+  --crema-oscuro: #F2EDE5;
+  --menta:        #3DC99A;
+  --menta-claro:  #E8FAF3;
+  --menta-mid:    #B2EDD4;
+  --menta-oscuro: #28A67D;
+  --blanco:       #FFFFFF;
+  --carbon:       #1C2229;
+  --carbon-mid:   #3A4550;
+  --gris:         #6B7685;
+  --gris-claro:   #9BA8B5;
+  --borde:        #E4DDD4;
+  --borde-suave:  #EDE8E2;
+  --sombra-leve:  0 2px 10px rgba(28,34,41,0.06);
+  --sombra-media: 0 6px 24px rgba(28,34,41,0.09);
+  --radio:        14px;
+  --radio-sm:     8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--crema);
+  color: var(--carbon);
+  min-height: 100vh;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* ═══════════════════════════════════════
+   CABECERA DE NAVEGACIÓN
+═══════════════════════════════════════ */
+.cabecera {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--blanco);
+  border-bottom: 1.5px solid var(--borde);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(16px, 4vw, 48px);
+  gap: 0;
+  box-shadow: var(--sombra-leve);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  flex-shrink: 0;
+  margin-right: 36px;
+}
+.logo-svg-wrap {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-nombre {
+  font-family: 'Lora', serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--carbon);
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.logo-nombre span {
+  display: block;
+  font-family: 'Source Sans 3', sans-serif;
+  font-weight: 400;
+  font-size: 0.68rem;
+  color: var(--gris);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.nav-pestanas {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+  flex: 1;
+}
+.nav-pestanas a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radio-sm);
+  font-size: 0.855rem;
+  font-weight: 500;
+  color: var(--gris);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.nav-pestanas a:hover,
+.nav-pestanas a.activa {
+  background: var(--menta-claro);
+  color: var(--menta-oscuro);
+}
+.nav-pestanas a svg { opacity: 0.7; flex-shrink: 0; }
+.nav-pestanas a.activa svg { opacity: 1; }
+
+.btn-hamburguesa {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  color: var(--carbon);
+  margin-left: auto;
+}
+
+.nav-movil {
+  display: none;
+  position: fixed;
+  top: 64px; left: 0; right: 0;
+  background: var(--blanco);
+  border-bottom: 1.5px solid var(--borde);
+  z-index: 99;
+  padding: 8px 16px 14px;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: var(--sombra-media);
+}
+.nav-movil.visible { display: flex; }
+.nav-movil a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radio-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--gris);
+  text-decoration: none;
+  transition: background 0.18s;
+}
+.nav-movil a:hover { background: var(--menta-claro); color: var(--menta-oscuro); }
+
+/* ═══════════════════════════════════════
+   CONTENIDO PRINCIPAL
+═══════════════════════════════════════ */
+main {
+  padding-top: 64px;
+  min-height: 100vh;
+}
+.vista {
+  display: none;
+  padding: clamp(24px, 5vw, 52px) clamp(16px, 5vw, 52px) 72px;
+  max-width: 1000px;
+  margin: 0 auto;
+  animation: aparecer 0.32s ease;
+}
+.vista.activa { display: block; }
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════
+   ELEMENTOS TIPOGRÁFICOS
+═══════════════════════════════════════ */
+.encabezado-seccion {
+  margin-bottom: 32px;
+}
+.etiqueta-seccion {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--menta-oscuro);
+  background: var(--menta-claro);
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  border: 1px solid var(--menta-mid);
+}
+.titulo-seccion {
+  font-family: 'Lora', serif;
+  font-weight: 700;
+  font-size: clamp(1.55rem, 3.5vw, 2.2rem);
+  color: var(--carbon);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.descripcion-seccion {
+  font-size: 0.93rem;
+  color: var(--gris);
+  max-width: 580px;
+  font-weight: 300;
+}
+
+.separador {
+  width: 40px; height: 3px;
+  background: var(--menta);
+  border-radius: 2px;
+  margin: 12px 0 16px;
+}
+
+/* ═══════════════════════════════════════
+   TARJETAS
+═══════════════════════════════════════ */
+.tarjeta {
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 24px;
+  box-shadow: var(--sombra-leve);
+  transition: box-shadow 0.2s;
+}
+.tarjeta:hover { box-shadow: var(--sombra-media); }
+
+/* ═══════════════════════════════════════
+   BOTONES
+═══════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 20px;
+  border-radius: 30px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.855rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.22s;
+  letter-spacing: 0.01em;
+}
+.btn-primario {
+  background: var(--menta);
+  color: white;
+}
+.btn-primario:hover { background: var(--menta-oscuro); transform: translateY(-1px); }
+.btn-secundario {
+  background: var(--carbon);
+  color: white;
+}
+.btn-secundario:hover { background: var(--carbon-mid); transform: translateY(-1px); }
+.btn-neutro {
+  background: var(--crema-oscuro);
+  color: var(--carbon-mid);
+  border: 1.5px solid var(--borde);
+}
+.btn-neutro:hover { background: #EAE4DC; }
+
+/* ═══════════════════════════════════════
+   INICIO
+═══════════════════════════════════════ */
+.bloque-bienvenida {
+  background: var(--carbon);
+  border-radius: 18px;
+  padding: clamp(28px, 5vw, 52px);
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+  color: white;
+}
+.bloque-bienvenida::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(61,201,154,0.18) 0%, transparent 65%);
+  pointer-events: none;
+}
+.bloque-bienvenida::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(61,201,154,0.1) 0%, transparent 65%);
+  pointer-events: none;
+}
+.bienvenida-contenido { position: relative; z-index: 1; }
+.bienvenida-contenido h1 {
+  font-family: 'Lora', serif;
+  font-size: clamp(1.7rem, 4.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 14px;
+  letter-spacing: -0.03em;
+}
+.bienvenida-contenido h1 em {
+  font-style: italic;
+  color: var(--menta);
+}
+.bienvenida-contenido p {
+  font-size: 0.93rem;
+  color: rgba(255,255,255,0.72);
+  max-width: 500px;
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 26px;
+}
+.bienvenida-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-bienvenida-sec {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.85);
+  border: 1.5px solid rgba(255,255,255,0.18);
+  padding: 9px 20px;
+  border-radius: 30px;
+  font-size: 0.855rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-bienvenida-sec:hover { background: rgba(255,255,255,0.18); }
+
+.inicio-cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+.tarjeta-acceso {
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 24px 20px;
+  box-shadow: var(--sombra-leve);
+  cursor: pointer;
+  transition: all 0.22s;
+}
+.tarjeta-acceso:hover {
+  border-color: var(--menta-mid);
+  box-shadow: var(--sombra-media);
+  transform: translateY(-3px);
+}
+.acceso-icono {
+  width: 44px; height: 44px;
+  background: var(--menta-claro);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.acceso-icono svg { color: var(--menta-oscuro); }
+.tarjeta-acceso h3 {
+  font-family: 'Lora', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.tarjeta-acceso p {
+  font-size: 0.82rem;
+  color: var(--gris);
+  line-height: 1.55;
+  font-weight: 300;
+}
+
+/* ═══════════════════════════════════════
+   ORGANIZADOR
+═══════════════════════════════════════ */
+.barra-accion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.materia-bloque {
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: var(--sombra-leve);
+  transition: box-shadow 0.2s;
+}
+.materia-bloque:hover { box-shadow: var(--sombra-media); }
+
+.materia-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.materia-cabecera:hover { background: var(--crema); }
+.materia-linea {
+  width: 4px;
+  min-height: 34px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.materia-info { flex: 1; min-width: 0; }
+.materia-titulo {
+  font-family: 'Lora', serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.materia-resumen {
+  font-size: 0.75rem;
+  color: var(--gris-claro);
+  font-weight: 400;
+}
+.materia-controles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.btn-icono {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gris-claro);
+  transition: all 0.18s;
+  font-size: 0.78rem;
+}
+.btn-icono:hover { background: var(--crema-oscuro); color: var(--carbon); }
+.btn-icono.eliminar:hover { background: #FDECEA; color: #D04040; }
+.flecha-expand {
+  transition: transform 0.28s ease;
+  color: var(--gris-claro);
+}
+.flecha-expand.abierta { transform: rotate(180deg); }
+
+.materia-cuerpo {
+  display: none;
+  padding: 0 20px 18px;
+  border-top: 1.5px solid var(--borde-suave);
+}
+.materia-cuerpo.expandida { display: block; }
+
+/* Bloques de tareas */
+.bloque-tareas {
+  margin-top: 16px;
+}
+.bloque-tareas-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gris);
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--borde-suave);
+}
+.indicador {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.indicador-pendiente { background: var(--menta); }
+.indicador-finalizada { background: var(--borde); }
+
+.item-tarea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radio-sm);
+  border: 1.5px solid var(--borde-suave);
+  background: var(--blanco);
+  margin-bottom: 7px;
+  transition: all 0.2s;
+}
+.item-tarea:hover { border-color: var(--menta-mid); }
+.item-tarea.finalizada {
+  background: var(--crema);
+  opacity: 0.55;
+}
+.item-tarea.finalizada .nombre-tarea {
+  text-decoration: line-through;
+  color: var(--gris);
+}
+
+.info-tarea { flex: 1; min-width: 0; }
+.nombre-tarea {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hora-tarea {
+  font-size: 0.72rem;
+  color: var(--gris-claro);
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.controles-tarea { display: flex; gap: 5px; flex-shrink: 0; }
+.btn-marcar {
+  padding: 5px 14px;
+  background: var(--menta-claro);
+  border: 1.5px solid var(--menta-mid);
+  border-radius: 20px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--menta-oscuro);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.btn-marcar:hover { background: var(--menta); color: white; border-color: var(--menta); }
+
+.form-nueva-tarea {
+  display: none;
+  margin-top: 14px;
+  background: var(--crema);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-sm);
+  padding: 14px;
+}
+.form-nueva-tarea.visible { display: block; }
+.fila-campos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.grupo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 130px;
+}
+.grupo-campo label {
+  font-size: 0.71rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gris);
+}
+input[type="text"], select {
+  padding: 8px 12px;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-sm);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.875rem;
+  color: var(--carbon);
+  background: var(--blanco);
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+input[type="text"]:focus, select:focus { border-color: var(--menta); }
+.grupo-hora { display: flex; gap: 6px; }
+.grupo-hora input { width: 90px; }
+.grupo-hora select { width: auto; min-width: 72px; }
+.botones-form {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+
+.btn-add-tarea {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--menta-oscuro);
+  background: none;
+  border: 1.5px dashed var(--menta-mid);
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+.btn-add-tarea:hover { background: var(--menta-claro); border-style: solid; }
+
+.mensaje-vacio {
+  text-align: center;
+  padding: 12px;
+  font-size: 0.82rem;
+  color: var(--gris-claro);
+  font-style: italic;
+}
+
+/* ═══════════════════════════════════════
+   MODALES
+═══════════════════════════════════════ */
+.fondo-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(28,34,41,0.48);
+  backdrop-filter: blur(5px);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.fondo-modal.visible { display: flex; }
+.modal {
+  background: var(--blanco);
+  border-radius: 18px;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 24px 72px rgba(28,34,41,0.2);
+  animation: escalar 0.26s cubic-bezier(0.34,1.5,0.64,1);
+}
+@keyframes escalar {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.modal-titulo {
+  font-family: 'Lora', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.modal-formulario { display: flex; flex-direction: column; gap: 13px; }
+.modal-botones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+/* Selector de color */
+.paleta-colores { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 4px; }
+.circulo-color {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.18s;
+}
+.circulo-color.seleccionado {
+  border-color: var(--carbon);
+  transform: scale(1.2);
+}
+
+/* ═══════════════════════════════════════
+   MODAL CONFIGURAR PAUSA
+═══════════════════════════════════════ */
+.modal-pausa { max-width: 360px; text-align: center; }
+.tarea-referencia {
+  background: var(--menta-claro);
+  border: 1px solid var(--menta-mid);
+  border-radius: var(--radio-sm);
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--menta-oscuro);
+  margin-bottom: 16px;
+}
+.control-duracion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+}
+.numero-duracion {
+  font-family: 'Lora', serif;
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--carbon);
+  line-height: 1;
+  letter-spacing: -4px;
+}
+.numero-duracion span {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--gris);
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--menta);
+  cursor: pointer;
+}
+.extremos-rango {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.73rem;
+  color: var(--gris-claro);
+  font-weight: 500;
+}
+.btn-iniciar-pausa {
+  width: 100%;
+  padding: 14px;
+  background: var(--menta);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.93rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+.btn-iniciar-pausa:hover { background: var(--menta-oscuro); transform: translateY(-1px); }
+
+/* ═══════════════════════════════════════
+   PANTALLA DE PAUSA
+═══════════════════════════════════════ */
+#pantalla-descanso {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: #111820;
+  flex-direction: column;
+  overflow: hidden;
+}
+#pantalla-descanso.visible { display: flex; }
+
+.barra-descanso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.cronometro-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(61,201,154,0.15);
+  border: 1px solid rgba(61,201,154,0.35);
+  border-radius: 30px;
+  padding: 7px 18px;
+}
+.cronometro-etiqueta {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(61,201,154,0.7);
+}
+.cronometro-tiempo {
+  font-family: 'Lora', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--menta);
+  letter-spacing: 0.05em;
+}
+.chip-tarea-activa {
+  background: rgba(255,255,255,0.07);
+  border-radius: 30px;
+  padding: 5px 14px;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.55);
+  font-weight: 500;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-cerrar-descanso {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 30px;
+  padding: 6px 18px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.btn-cerrar-descanso:hover { background: rgba(255,255,255,0.16); }
+
+/* Carrusel ergonómico */
+.area-ergonomia {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  position: relative;
+}
+
+.tarjeta-ergonomia {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  animation: revelar 0.4s ease;
+}
+.tarjeta-ergonomia.activa { display: flex; }
+
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ergonomia-ilustracion {
+  width: clamp(140px, 35vw, 220px);
+  height: clamp(140px, 35vw, 220px);
+  background: rgba(61,201,154,0.1);
+  border: 1.5px solid rgba(61,201,154,0.22);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 26px;
+  animation: flotar 4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-9px); }
+}
+
+.ergonomia-icono { font-size: clamp(3.5rem, 10vw, 6rem); }
+
+.ergonomia-area-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(61,201,154,0.18);
+  border: 1px solid rgba(61,201,154,0.3);
+  border-radius: 30px;
+  padding: 4px 16px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--menta);
+  margin-bottom: 16px;
+}
+
+.ergonomia-titulo {
+  font-family: 'Lora', serif;
+  font-size: clamp(1.35rem, 4vw, 1.9rem);
+  font-weight: 700;
+  color: white;
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+.ergonomia-descripcion {
+  font-size: clamp(0.875rem, 2vw, 1rem);
+  color: rgba(255,255,255,0.65);
+  max-width: 440px;
+  line-height: 1.75;
+  font-weight: 300;
+  margin-bottom: 22px;
+}
+
+.instrucciones-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+}
+.instruccion {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  background: rgba(255,255,255,0.055);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.instruccion-num {
+  width: 20px; height: 20px;
+  background: rgba(61,201,154,0.22);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--menta);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.instruccion p {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.55;
+}
+
+/* Controles de navegación */
+.navegacion-carrusel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 20px 18px;
+  flex-shrink: 0;
+}
+.btn-nav-carrusel {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: white;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+}
+.btn-nav-carrusel:hover { background: rgba(61,201,154,0.25); border-color: rgba(61,201,154,0.4); }
+.indicadores-carrusel { display: flex; gap: 6px; }
+.punto-carrusel {
+  width: 7px; height: 7px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.22);
+  cursor: pointer;
+  transition: all 0.28s;
+}
+.punto-carrusel.activo { background: var(--menta); width: 22px; }
+
+/* Fin del descanso */
+#fin-descanso {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(17,24,32,0.9);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  padding: 30px;
+}
+#fin-descanso.visible { display: flex; }
+.fin-simbolo { font-size: 3.5rem; margin-bottom: 4px; }
+#fin-descanso h2 {
+  font-family: 'Lora', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: white;
+}
+#fin-descanso p {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.93rem;
+  max-width: 360px;
+  font-weight: 300;
+}
+.btn-continuar {
+  margin-top: 8px;
+  padding: 13px 36px;
+  background: var(--menta);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-continuar:hover { background: var(--menta-oscuro); transform: scale(1.03); }
+
+/* ═══════════════════════════════════════
+   TÉCNICAS DE ESTUDIO
+═══════════════════════════════════════ */
+.cuadricula-tecnicas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 18px;
+}
+.tarjeta-tecnica {
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 26px;
+  box-shadow: var(--sombra-leve);
+  transition: all 0.22s;
+}
+.tarjeta-tecnica:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-media);
+}
+.numero-tecnica {
+  font-family: 'Lora', serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: rgba(61,201,154,0.3);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.etiqueta-categoria {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--menta-oscuro);
+  background: var(--menta-claro);
+  border: 1px solid var(--menta-mid);
+  border-radius: 20px;
+  padding: 2px 10px;
+  margin-bottom: 10px;
+}
+.tarjeta-tecnica h3 {
+  font-family: 'Lora', serif;
+  font-size: 0.97rem;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.tarjeta-tecnica p {
+  font-size: 0.855rem;
+  color: var(--gris);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* ═══════════════════════════════════════
+   SALUD ESTUDIANTIL
+═══════════════════════════════════════ */
+.bloque-salud {
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  padding: clamp(24px, 4vw, 40px);
+  box-shadow: var(--sombra-leve);
+  margin-bottom: 20px;
+}
+.salud-encabezado {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.salud-icono-grande { font-size: 2.8rem; flex-shrink: 0; margin-top: 2px; }
+.salud-encabezado h2 {
+  font-family: 'Lora', serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  font-weight: 700;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.salud-encabezado p {
+  font-size: 0.875rem;
+  color: var(--gris);
+  line-height: 1.7;
+  font-weight: 300;
+}
+.lista-salud {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lista-salud li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  background: var(--crema);
+  border-radius: var(--radio-sm);
+  border: 1px solid var(--borde-suave);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.lista-salud li .punto-lista { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.lista-salud li strong {
+  display: block;
+  font-family: 'Lora', serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--carbon);
+  margin-bottom: 2px;
+}
+
+.aviso-informativo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radio-sm);
+  margin-top: 16px;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  border-left: 4px solid;
+}
+.aviso-menta {
+  background: var(--menta-claro);
+  border-color: var(--menta);
+  color: var(--carbon-mid);
+}
+.aviso-ambar {
+  background: #FFFBEC;
+  border-color: #D4A017;
+  color: var(--carbon-mid);
+}
+.aviso-informativo p strong {
+  font-family: 'Lora', serif;
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════
+   PIE DE PÁGINA
+═══════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 24px 20px;
+  font-size: 0.78rem;
+  color: var(--gris-claro);
+  border-top: 1px solid var(--borde);
+  background: var(--blanco);
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVO
+═══════════════════════════════════════ */
+@media (max-width: 600px) {
+  .btn-hamburguesa { display: flex; }
+  .nav-pestanas { display: none; }
+  .salud-encabezado { flex-direction: column; gap: 10px; }
+  .chip-tarea-activa { display: none; }
+}
+@media (max-width: 380px) {
+  .ergonomia-ilustracion { width: 120px; height: 120px; }
+  .ergonomia-icono { font-size: 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ██████████ CABECERA ██████████ -->
+<header class="cabecera">
+  <a class="logo" href="#" onclick="navegarA('inicio');return false;">
+    <!-- Logotipo SVG: equilibrio y organización -->
+    <div class="logo-svg-wrap">
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Fondo circular -->
+        <circle cx="19" cy="19" r="19" fill="#1C2229"/>
+        <!-- Línea horizontal de equilibrio -->
+        <line x1="9" y1="19" x2="29" y2="19" stroke="#3DC99A" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Barra izquierda pausa -->
+        <rect x="12" y="12" width="3.5" height="14" rx="1.75" fill="#3DC99A"/>
+        <!-- Barra derecha pausa -->
+        <rect x="22.5" y="12" width="3.5" height="14" rx="1.75" fill="#3DC99A"/>
+        <!-- Punto central -->
+        <circle cx="19" cy="19" r="1.5" fill="#1C2229"/>
+      </svg>
+    </div>
+    <div class="logo-nombre">
+      PAUSA PRO
+      <span>Sistema de Gestión Académica</span>
+    </div>
+  </a>
+
+  <nav>
+    <ul class="nav-pestanas">
+      <li>
+        <a href="#" class="activa" data-vista="inicio" onclick="navegarA('inicio');return false;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Inicio
+        </a>
+      </li>
+      <li>
+        <a href="#" data-vista="organizador" onclick="navegarA('organizador');return false;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Organizador
+        </a>
+      </li>
+      <li>
+        <a href="#" data-vista="tecnicas" onclick="navegarA('tecnicas');return false;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Técnicas de Estudio
+        </a>
+      </li>
+      <li>
+        <a href="#" data-vista="salud" onclick="navegarA('salud');return false;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Salud Estudiantil
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <button class="btn-hamburguesa" id="btn-ham" onclick="alternarMenu()" aria-label="Menú de navegación">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</header>
+
+<div class="nav-movil" id="nav-movil">
+  <a href="#" onclick="navegarA('inicio');cerrarNavMovil();return false;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    Inicio
+  </a>
+  <a href="#" onclick="navegarA('organizador');cerrarNavMovil();return false;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Organizador
+  </a>
+  <a href="#" onclick="navegarA('tecnicas');cerrarNavMovil();return false;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Técnicas de Estudio
+  </a>
+  <a href="#" onclick="navegarA('salud');cerrarNavMovil();return false;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Salud Estudiantil
+  </a>
+</div>
+
+<!-- ██████████ CONTENIDO PRINCIPAL ██████████ -->
+<main>
+
+  <!-- ══ INICIO ══ -->
+  <section id="vista-inicio" class="vista activa">
+    <div class="bloque-bienvenida">
+      <div class="bienvenida-contenido">
+        <h1>Organización académica<br><em>con propósito.</em></h1>
+        <p>PAUSA PRO integra la gestión de tareas, el seguimiento de materias y la guía de descanso activo en una sola plataforma diseñada para el rendimiento sostenible del estudiante.</p>
+        <div class="bienvenida-botones">
+          <button class="btn btn-primario" onclick="navegarA('organizador')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Acceder al Organizador
+          </button>
+          <button class="btn-bienvenida-sec" onclick="navegarA('tecnicas')">Ver Técnicas</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="inicio-cuadricula">
+      <div class="tarjeta-acceso" onclick="navegarA('organizador')">
+        <div class="acceso-icono">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <h3>Organizador de Materias</h3>
+        <p>Registra tus asignaturas y administra cada actividad con su respectiva franja horaria.</p>
+      </div>
+      <div class="tarjeta-acceso" onclick="navegarA('tecnicas')">
+        <div class="acceso-icono">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <h3>Técnicas de Estudio</h3>
+        <p>Estrategias documentadas para distribuir la carga académica y preservar la concentración.</p>
+      </div>
+      <div class="tarjeta-acceso" onclick="navegarA('salud')">
+        <div class="acceso-icono">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <h3>Salud Estudiantil</h3>
+        <p>Información sobre higiene del sueño y hábitos que influyen directamente en el aprendizaje.</p>
+      </div>
+      <div class="tarjeta-acceso">
+        <div class="acceso-icono">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Sistema de Pausa Activa</h3>
+        <p>Al finalizar una actividad, se activa una guía de movimiento con cronómetro configurable.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ORGANIZADOR ══ -->
+  <section id="vista-organizador" class="vista">
+    <div class="encabezado-seccion">
+      <span class="etiqueta-seccion">Gestión Académica</span>
+      <h2 class="titulo-seccion">Organizador de Materias</h2>
+      <div class="separador"></div>
+      <p class="descripcion-seccion">Registra tus asignaturas, añade actividades con horario y lleva un seguimiento del avance de cada tarea.</p>
+    </div>
+
+    <div class="barra-accion">
+      <div></div>
+      <button class="btn btn-secundario" onclick="abrirModalMateria()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Registrar Materia
+      </button>
+    </div>
+
+    <div id="contenedor-materias">
+      <div class="tarjeta" style="text-align:center;padding:44px;color:var(--gris-claro);" id="aviso-sin-materias">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:0.4"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <p style="font-size:0.875rem;">No hay materias registradas en el sistema.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TÉCNICAS DE ESTUDIO ══ -->
+  <section id="vista-tecnicas" class="vista">
+    <div class="encabezado-seccion">
+      <span class="etiqueta-seccion">Metodología Académica</span>
+      <h2 class="titulo-seccion">Técnicas de Estudio</h2>
+      <div class="separador"></div>
+      <p class="descripcion-seccion">Estrategias fundamentadas para organizar el trabajo académico, distribuir el tiempo y mantener un nivel de concentración sostenido.</p>
+    </div>
+
+    <div class="cuadricula-tecnicas">
+      <div class="tarjeta-tecnica">
+        <div class="numero-tecnica">01</div>
+        <span class="etiqueta-categoria">Fragmentación</span>
+        <h3>División de responsabilidades</h3>
+        <p>Fragmentar una tarea extensa en unidades menores reduce la percepción de carga cognitiva. Cada fragmento completado genera una sensación de avance que sostiene la motivación a lo largo del proceso.</p>
+      </div>
+      <div class="tarjeta-tecnica">
+        <div class="numero-tecnica">02</div>
+        <span class="etiqueta-categoria">Priorización</span>
+        <h3>Orden de complejidad</h3>
+        <p>Abordar primero las tareas de mayor demanda intelectual, cuando los recursos cognitivos se encuentran en su nivel más alto, permite que las actividades de menor dificultad se realicen con fluidez posterior.</p>
+      </div>
+      <div class="tarjeta-tecnica">
+        <div class="numero-tecnica">03</div>
+        <span class="etiqueta-categoria">Concentración</span>
+        <h3>Bloques de trabajo definidos</h3>
+        <p>Establecer periodos delimitados de trabajo activo, alternados con pausas breves, preserva la capacidad de atención y evita la fatiga mental acumulativa que resulta de sesiones de estudio sin interrupciones.</p>
+      </div>
+      <div class="tarjeta-tecnica">
+        <div class="numero-tecnica">04</div>
+        <span class="etiqueta-categoria">Registro</span>
+        <h3>Externalización de pendientes</h3>
+        <p>Trasladar las tareas pendientes a un sistema de registro externo libera la memoria de trabajo del cerebro. El pensamiento deja de ocuparse en recordar y puede dedicarse íntegramente a procesar y comprender.</p>
+      </div>
+      <div class="tarjeta-tecnica">
+        <div class="numero-tecnica">05</div>
+        <span class="etiqueta-categoria">Repaso</span>
+        <h3>Revisión distribuida en el tiempo</h3>
+        <p>El repaso espaciado, distribuido en sesiones separadas por intervalos de tiempo, produce una retención significativamente mayor que la revisión intensiva concentrada en una sola sesión prolongada.</p>
+      </div>
+      <div class="tarjeta-tecnica">
+        <div class="numero-tecnica">06</div>
+        <span class="etiqueta-categoria">Entorno</span>
+        <h3>Condiciones del espacio de trabajo</h3>
+        <p>Un entorno ordenado, con iluminación adecuada y sin elementos de distracción visible, reduce la demanda atencional del contexto y permite que la energía mental se dirija hacia la tarea en curso.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SALUD ESTUDIANTIL ══ -->
+  <section id="vista-salud" class="vista">
+    <div class="encabezado-seccion">
+      <span class="etiqueta-seccion">Bienestar Académico</span>
+      <h2 class="titulo-seccion">Salud Estudiantil</h2>
+      <div class="separador"></div>
+      <p class="descripcion-seccion">Aspectos fisiológicos y de hábitos que inciden directamente en la capacidad de aprender, retener información y mantener el rendimiento académico.</p>
+    </div>
+
+    <!-- Gestión del sueño -->
+    <div class="bloque-salud">
+      <div class="salud-encabezado">
+        <div class="salud-icono-grande">🌙</div>
+        <div>
+          <h2>Higiene del Sueño y Retención de Conocimiento</h2>
+          <p>El sueño no es un periodo pasivo. Durante el descanso nocturno, el cerebro realiza procesos activos de consolidación de la memoria, reorganizando la información adquirida durante la jornada de estudio y transfiriéndola a la memoria a largo plazo.</p>
+        </div>
+      </div>
+      <ul class="lista-salud">
+        <li>
+          <span class="punto-lista">💡</span>
+          <div>
+            <strong>Relación directa entre sueño y retención</strong>
+            Estudiar hasta altas horas de la madrugada reduce la fase de sueño REM, que es precisamente cuando el cerebro procesa y consolida lo aprendido. Un descanso insuficiente puede anular el trabajo de horas de estudio.
+          </div>
+        </li>
+        <li>
+          <span class="punto-lista">🕙</span>
+          <div>
+            <strong>Regularidad del horario de descanso</strong>
+            Mantener horarios de sueño consistentes permite que el organismo regule sus ciclos de manera óptima. La variabilidad extrema entre días de semana y fin de semana genera un efecto conocido como desfase social, que afecta la concentración y el estado de alerta.
+          </div>
+        </li>
+        <li>
+          <span class="punto-lista">📱</span>
+          <div>
+            <strong>Exposición a pantallas antes del descanso</strong>
+            La luz azul emitida por dispositivos electrónicos inhibe la producción de melatonina, la hormona que regula el inicio del sueño. Reducir la exposición en los 30 minutos previos al descanso facilita una transición más natural hacia el sueño.
+          </div>
+        </li>
+        <li>
+          <span class="punto-lista">⏱</span>
+          <div>
+            <strong>Duración recomendada para jóvenes</strong>
+            Los adolescentes presentan necesidades de sueño superiores a las de los adultos, situándose entre 8 y 10 horas diarias. Un deficit sostenido deteriora la memoria de trabajo, la velocidad de procesamiento y la capacidad de toma de decisiones.
+          </div>
+        </li>
+      </ul>
+      <div class="aviso-ambar">
+        <p><strong>Consideración importante:</strong> El rendimiento obtenido en 3 horas de estudio con un descanso adecuado supera frecuentemente al de 6 horas con privación de sueño. La gestión del descanso es parte integral de la estrategia académica.</p>
+      </div>
+    </div>
+
+    <!-- Gestión del tiempo -->
+    <div class="bloque-salud">
+      <div class="salud-encabezado">
+        <div class="salud-icono-grande">⏳</div>
+        <div>
+          <h2>Gestión del Tiempo y Claridad Mental</h2>
+          <p>La distribución racional de las responsabilidades académicas a lo largo del tiempo disponible reduce la carga percibida, disminuye la respuesta de estrés y permite abordar cada tarea desde un estado mental más equilibrado.</p>
+        </div>
+      </div>
+      <ul class="lista-salud">
+        <li>
+          <span class="punto-lista">🗂</span>
+          <div>
+            <strong>El efecto de la acumulación de pendientes</strong>
+            Dejar tareas sin registrar genera una carga cognitiva constante. El cerebro destina recursos a mantener activos los pendientes, restando capacidad al procesamiento de nueva información.
+          </div>
+        </li>
+        <li>
+          <span class="punto-lista">📅</span>
+          <div>
+            <strong>Planificación como herramienta de reducción del estrés</strong>
+            Distribuir las actividades en un horizonte temporal definido transforma la percepción de urgencia. Una tarea con fecha y contexto asignados genera menor activación del sistema de alerta que una tarea pendiente sin estructura.
+          </div>
+        </li>
+        <li>
+          <span class="punto-lista">🔄</span>
+          <div>
+            <strong>Pausas activas como parte del trabajo</strong>
+            El descanso deliberado no interrumpe la productividad, la sostiene. Incluir pausas breves con movimiento físico ligero mejora la circulación cerebral, reduce la fatiga muscular y permite retomar el trabajo con mayor claridad.
+          </div>
+        </li>
+      </ul>
+      <div class="aviso-menta">
+        <p><strong>Recomendación general:</strong> Registrar todas las actividades en el Organizador al inicio de la jornada permite tomar decisiones sobre la secuencia de trabajo desde una perspectiva completa, en lugar de reaccionar ante lo que parece más urgente en cada momento.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  PAUSA PRO — Plataforma de gestión académica y bienestar estudiantil
+</footer>
+
+<!-- ██████████ MODAL REGISTRAR MATERIA ██████████ -->
+<div class="fondo-modal" id="modal-materia">
+  <div class="modal">
+    <h3 class="modal-titulo">Registrar Nueva Materia</h3>
+    <div class="modal-formulario">
+      <div>
+        <div class="grupo-campo">
+          <label>Nombre de la materia</label>
+          <input type="text" id="input-materia" placeholder="Ej. Biología, Álgebra, Historia" maxlength="50">
+        </div>
+      </div>
+      <div>
+        <div class="grupo-campo">
+          <label>Color identificador</label>
+          <div class="paleta-colores" id="paleta-colores"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-botones" style="margin-top:20px;">
+      <button class="btn btn-neutro" onclick="cerrarModalMateria()">Cancelar</button>
+      <button class="btn btn-primario" onclick="guardarMateria()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ██████████ MODAL CONFIGURAR PAUSA ██████████ -->
+<div class="fondo-modal" id="modal-pausa">
+  <div class="modal modal-pausa">
+    <h3 class="modal-titulo">Configurar Descanso</h3>
+    <div class="tarea-referencia" id="referencia-tarea">Actividad finalizada</div>
+    <p style="font-size:0.85rem;color:var(--gris);margin-bottom:6px;">Duración del descanso activo</p>
+    <div class="control-duracion">
+      <div class="numero-duracion" id="display-duracion">3 <span>min</span></div>
+      <input type="range" id="rango-minutos" min="1" max="59" value="3" oninput="actualizarDuracion(this.value)">
+      <div class="extremos-rango"><span>1 min</span><span>59 min</span></div>
+    </div>
+    <button class="btn-iniciar-pausa" onclick="iniciarDescanso()">Iniciar descanso activo</button>
+    <button class="btn btn-neutro" style="width:100%;margin-top:8px;justify-content:center;" onclick="cerrarModalPausa()">Omitir descanso</button>
+  </div>
+</div>
+
+<!-- ██████████ PANTALLA DE DESCANSO ██████████ -->
+<div id="pantalla-descanso">
+
+  <!-- Barra superior -->
+  <div class="barra-descanso">
+    <div class="cronometro-chip">
+      <span class="cronometro-etiqueta">Descanso</span>
+      <span class="cronometro-tiempo" id="display-cronometro">03:00</span>
+    </div>
+    <div class="chip-tarea-activa" id="chip-tarea-activa">Descanso activo en curso</div>
+    <button class="btn-cerrar-descanso" onclick="salirDescanso()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:5px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Salir
+    </button>
+  </div>
+
+  <!-- Área de ejercicios -->
+  <div class="area-ergonomia">
+
+    <!-- Guía 1: Cuello -->
+    <div class="tarjeta-ergonomia activa" data-indice="0">
+      <div class="ergonomia-ilustracion">
+        <span class="ergonomia-icono">🔄</span>
+      </div>
+      <div class="ergonomia-area-chip">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+        Movilidad de Cuello
+      </div>
+      <h2 class="ergonomia-titulo">Liberación de tensión cervical</h2>
+      <p class="ergonomia-descripcion">Movimientos suaves laterales que contribuyen a liberar la tensión muscular acumulada en la zona cervical durante periodos prolongados de trabajo estático.</p>
+      <div class="instrucciones-lista">
+        <div class="instruccion">
+          <div class="instruccion-num">1</div>
+          <p>Desde una posición erguida, inclinar la cabeza suavemente hacia un costado, dirigiendo la oreja hacia el hombro.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">2</div>
+          <p>Mantener la posición durante cinco segundos sin forzar el movimiento, percibiendo el estiramiento lateral.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">3</div>
+          <p>Regresar al centro con calma y repetir la secuencia hacia el lado opuesto tres veces por lado.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guía 2: Hombros -->
+    <div class="tarjeta-ergonomia" data-indice="1">
+      <div class="ergonomia-ilustracion">
+        <span class="ergonomia-icono">🙆</span>
+      </div>
+      <div class="ergonomia-area-chip">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+        Relajación de Hombros
+      </div>
+      <h2 class="ergonomia-titulo">Descarga de tensión en hombros</h2>
+      <p class="ergonomia-descripcion">La elevación y descenso rítmico de los hombros favorece la circulación en la zona trapecial y reduce la sensación de peso o rigidez característica de la postura sedentaria prolongada.</p>
+      <div class="instrucciones-lista">
+        <div class="instruccion">
+          <div class="instruccion-num">1</div>
+          <p>Con los brazos relajados a los costados, elevar ambos hombros lentamente hacia las orejas.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">2</div>
+          <p>Mantener la tensión dos segundos y soltar con un descenso controlado, permitiendo que los hombros caigan de manera natural.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">3</div>
+          <p>Agregar rotaciones lentas hacia atrás con ambos hombros, ocho repeticiones, para completar la movilización.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guía 3: Descanso visual -->
+    <div class="tarjeta-ergonomia" data-indice="2">
+      <div class="ergonomia-ilustracion">
+        <span class="ergonomia-icono">👁️</span>
+      </div>
+      <div class="ergonomia-area-chip">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+        Descanso Visual
+      </div>
+      <h2 class="ergonomia-titulo">Relajación de la musculatura ocular</h2>
+      <p class="ergonomia-descripcion">El trabajo prolongado frente a pantallas provoca fatiga en los músculos ciliares por el esfuerzo sostenido de enfoque a corta distancia. Dirigir la mirada hacia un punto distante permite que esa musculatura recupere su estado de reposo.</p>
+      <div class="instrucciones-lista">
+        <div class="instruccion">
+          <div class="instruccion-num">1</div>
+          <p>Apartar la vista de la pantalla y dirigirla hacia el punto mas lejano visible desde la posición actual, preferentemente por una ventana.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">2</div>
+          <p>Mantener ese enfoque durante 20 segundos, dejando que la mirada descanse sin forzar la atención.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">3</div>
+          <p>Cerrar los ojos suavemente durante 10 segundos y parpadear varias veces al reabrirlos para restablecer la lubricación natural.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guía 4: Postura -->
+    <div class="tarjeta-ergonomia" data-indice="3">
+      <div class="ergonomia-ilustracion">
+        <span class="ergonomia-icono">💆</span>
+      </div>
+      <div class="ergonomia-area-chip">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+        Ergonomia de Postura
+      </div>
+      <h2 class="ergonomia-titulo">Ajuste postural y apoyo lumbar</h2>
+      <p class="ergonomia-descripcion">Una postura ergonomica no consiste en mantener una posicion rigida, sino en encontrar un apoyo adecuado que distribuya el peso de manera equilibrada y permita al cuerpo moverse con libertad durante la jornada.</p>
+      <div class="instrucciones-lista">
+        <div class="instruccion">
+          <div class="instruccion-num">1</div>
+          <p>Verificar que la zona lumbar tenga un apoyo firme y que los pies reposen planos sobre el suelo o sobre un soporte estable.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">2</div>
+          <p>Ajustar la distancia a la pantalla de modo que los brazos puedan extenderse cómodamente al teclado sin elevar los hombros.</p>
+        </div>
+        <div class="instruccion">
+          <div class="instruccion-num">3</div>
+          <p>Recordar que el movimiento periódico es parte del bienestar postural. Levantarse brevemente cada 40 minutos contribuye a reducir la fatiga por estatismo.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fin descanso -->
+    <div id="fin-descanso">
+      <div class="fin-simbolo">✦</div>
+      <h2>Descanso completado</h2>
+      <p>El tiempo de pausa ha concluido. La atención y el cuerpo se encuentran en condiciones para retomar el trabajo académico.</p>
+      <button class="btn-continuar" onclick="cerrarPantallaDescanso()">Continuar con las actividades</button>
+    </div>
+  </div>
+
+  <!-- Controles de navegación -->
+  <div class="navegacion-carrusel">
+    <button class="btn-nav-carrusel" onclick="moverGuia(-1)" aria-label="Guía anterior">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="indicadores-carrusel">
+      <div class="punto-carrusel activo" onclick="irAGuia(0)"></div>
+      <div class="punto-carrusel" onclick="irAGuia(1)"></div>
+      <div class="punto-carrusel" onclick="irAGuia(2)"></div>
+      <div class="punto-carrusel" onclick="irAGuia(3)"></div>
+    </div>
+    <button class="btn-nav-carrusel" onclick="moverGuia(1)" aria-label="Guía siguiente">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ██████████ JAVASCRIPT ██████████ -->
+<script>
+// ════════════════════════════════════════
+// ESTADO Y PERSISTENCIA
+// ════════════════════════════════════════
+const CLAVE_BD = 'pausapro_v3_bd';
+const COLORES_DISPONIBLES = [
+  '#E57373','#FF8A65','#FFB74D','#81C784',
+  '#4DB6AC','#64B5F6','#9575CD','#F06292',
+  '#A1887F','#90A4AE'
+];
+
+let bd = leerBD();
+let colorActivo = COLORES_DISPONIBLES[0];
+let materiaActivaId = null;
+let tareaActivaId    = null;
+let intervaloTemporizador = null;
+let segundosRestantes = 0;
+let guiaActual = 0;
+let intervaloGuia = null;
+
+function leerBD() {
+  try {
+    const raw = localStorage.getItem(CLAVE_BD);
+    return raw ? JSON.parse(raw) : { materias: [] };
+  } catch(e) { return { materias: [] }; }
+}
+function persistirBD() {
+  localStorage.setItem(CLAVE_BD, JSON.stringify(bd));
+}
+
+// ════════════════════════════════════════
+// NAVEGACIÓN
+// ════════════════════════════════════════
+function navegarA(id) {
+  document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+  document.querySelectorAll('.nav-pestanas a, .nav-movil a').forEach(a => {
+    a.classList.toggle('activa', a.dataset.vista === id);
+  });
+  const objetivo = document.getElementById('vista-' + id);
+  if (objetivo) objetivo.classList.add('activa');
+  window.scrollTo(0, 0);
+}
+function alternarMenu() {
+  document.getElementById('nav-movil').classList.toggle('visible');
+}
+function cerrarNavMovil() {
+  document.getElementById('nav-movil').classList.remove('visible');
+}
+
+// ════════════════════════════════════════
+// PALETA DE COLORES
+// ════════════════════════════════════════
+function renderizarPaleta() {
+  const contenedor = document.getElementById('paleta-colores');
+  contenedor.innerHTML = '';
+  colorActivo = COLORES_DISPONIBLES[0];
+  COLORES_DISPONIBLES.forEach((c, i) => {
+    const circulo = document.createElement('div');
+    circulo.className = 'circulo-color' + (i === 0 ? ' seleccionado' : '');
+    circulo.style.background = c;
+    circulo.onclick = () => {
+      document.querySelectorAll('.circulo-color').forEach(x => x.classList.remove('seleccionado'));
+      circulo.classList.add('seleccionado');
+      colorActivo = c;
+    };
+    contenedor.appendChild(circulo);
+  });
+}
+
+// ════════════════════════════════════════
+// MODAL MATERIA
+// ════════════════════════════════════════
+function abrirModalMateria() {
+  renderizarPaleta();
+  document.getElementById('input-materia').value = '';
+  document.getElementById('modal-materia').classList.add('visible');
+  setTimeout(() => document.getElementById('input-materia').focus(), 80);
+}
+function cerrarModalMateria() {
+  document.getElementById('modal-materia').classList.remove('visible');
+}
+function guardarMateria() {
+  const nombre = document.getElementById('input-materia').value.trim();
+  if (!nombre) { document.getElementById('input-materia').focus(); return; }
+  bd.materias.push({
+    id: uid(),
+    nombre,
+    color: colorActivo,
+    tareas: []
+  });
+  persistirBD();
+  cerrarModalMateria();
+  renderizarOrganizador();
+}
+document.getElementById('input-materia').addEventListener('keydown', e => {
+  if (e.key === 'Enter') guardarMateria();
+  if (e.key === 'Escape') cerrarModalMateria();
+});
+document.getElementById('modal-materia').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-materia')) cerrarModalMateria();
+});
+
+// ════════════════════════════════════════
+// RENDERIZADO DEL ORGANIZADOR
+// ════════════════════════════════════════
+function renderizarOrganizador() {
+  const contenedor = document.getElementById('contenedor-materias');
+  const aviso      = document.getElementById('aviso-sin-materias');
+  contenedor.querySelectorAll('.materia-bloque').forEach(el => el.remove());
+
+  if (bd.materias.length === 0) {
+    aviso.style.display = 'block';
+    return;
+  }
+  aviso.style.display = 'none';
+
+  bd.materias.forEach(mat => {
+    const pendientes = mat.tareas.filter(t => !t.finalizada).length;
+    const total      = mat.tareas.length;
+
+    const bloque = document.createElement('div');
+    bloque.className = 'materia-bloque';
+    bloque.id = 'materia-' + mat.id;
+    bloque.innerHTML = `
+      <div class="materia-cabecera" onclick="alternarMateria('${mat.id}')">
+        <div class="materia-linea" style="background:${mat.color}"></div>
+        <div class="materia-info">
+          <div class="materia-titulo">${escapar(mat.nombre)}</div>
+          <div class="materia-resumen">${pendientes} pendiente${pendientes !== 1 ? 's' : ''} de ${total} actividad${total !== 1 ? 'es' : ''}</div>
+        </div>
+        <div class="materia-controles" onclick="event.stopPropagation()">
+          <button class="btn-icono eliminar" title="Eliminar materia" onclick="eliminarMateria('${mat.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+          <svg class="flecha-expand" id="flecha-${mat.id}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="materia-cuerpo" id="cuerpo-${mat.id}">
+        <div class="bloque-tareas">
+          <div class="bloque-tareas-titulo">
+            <div class="indicador indicador-pendiente"></div>
+            Actividades Pendientes
+          </div>
+          <div id="pendientes-${mat.id}"></div>
+        </div>
+        <div class="bloque-tareas" id="bloque-fin-${mat.id}" style="display:none;">
+          <div class="bloque-tareas-titulo">
+            <div class="indicador indicador-finalizada"></div>
+            Actividades Finalizadas
+          </div>
+          <div id="finalizadas-${mat.id}"></div>
+        </div>
+        <button class="btn-add-tarea" onclick="mostrarFormTarea('${mat.id}')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar actividad
+        </button>
+        <div class="form-nueva-tarea" id="form-${mat.id}">
+          <div class="fila-campos">
+            <div class="grupo-campo" style="flex:2;min-width:150px;">
+              <label>Nombre de la actividad</label>
+              <input type="text" id="nom-${mat.id}" placeholder="Descripcion de la actividad" maxlength="60">
+            </div>
+            <div class="grupo-campo" style="min-width:160px;">
+              <label>Hora</label>
+              <div class="grupo-hora">
+                <input type="text" id="hora-${mat.id}" placeholder="8:30" maxlength="5">
+                <select id="ampm-${mat.id}">
+                  <option>AM</option>
+                  <option>PM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="botones-form">
+            <button class="btn btn-neutro" style="font-size:0.8rem;padding:7px 15px;" onclick="ocultarFormTarea('${mat.id}')">Cancelar</button>
+            <button class="btn btn-primario" style="font-size:0.8rem;padding:7px 15px;" onclick="crearTarea('${mat.id}')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    contenedor.appendChild(bloque);
+    renderizarTareas(mat.id);
+  });
+}
+
+function renderizarTareas(materiaId) {
+  const mat = bd.materias.find(m => m.id === materiaId);
+  if (!mat) return;
+
+  const contPend = document.getElementById('pendientes-' + materiaId);
+  const contFin  = document.getElementById('finalizadas-' + materiaId);
+  const bloqueFin = document.getElementById('bloque-fin-' + materiaId);
+  if (!contPend) return;
+
+  const pend = mat.tareas.filter(t => !t.finalizada);
+  const fin  = mat.tareas.filter(t =>  t.finalizada);
+
+  contPend.innerHTML = '';
+  contFin.innerHTML  = '';
+
+  if (pend.length === 0) {
+    contPend.innerHTML = '<div class="mensaje-vacio">Sin actividades pendientes.</div>';
+  } else {
+    pend.forEach(t => contPend.appendChild(crearElementoTarea(t, materiaId)));
+  }
+
+  bloqueFin.style.display = fin.length > 0 ? 'block' : 'none';
+  fin.forEach(t => contFin.appendChild(crearElementoTarea(t, materiaId)));
+
+  // Actualizar resumen
+  const resumen = document.querySelector(`#materia-${materiaId} .materia-resumen`);
+  if (resumen) {
+    resumen.textContent = pend.length + ' pendiente' + (pend.length !== 1 ? 's' : '') + ' de ' + mat.tareas.length + ' actividad' + (mat.tareas.length !== 1 ? 'es' : '');
+  }
+}
+
+function crearElementoTarea(tarea, materiaId) {
+  const div = document.createElement('div');
+  div.className = 'item-tarea' + (tarea.finalizada ? ' finalizada' : '');
+  const horaTexto = tarea.hora ? formatearHora(tarea.hora, tarea.ampm) : '';
+  div.innerHTML = `
+    <div class="info-tarea">
+      <div class="nombre-tarea">${escapar(tarea.nombre)}</div>
+      ${horaTexto ? `<div class="hora-tarea"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${horaTexto}</div>` : ''}
+    </div>
+    <div class="controles-tarea">
+      ${!tarea.finalizada ? `<button class="btn-marcar" onclick="finalizarTarea('${materiaId}','${tarea.id}')">Marcar finalizada</button>` : '<span style="font-size:0.73rem;font-weight:600;color:var(--menta-oscuro);display:flex;align-items:center;gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Finalizada</span>'}
+      <button class="btn-icono eliminar" onclick="eliminarTarea('${materiaId}','${tarea.id}')" title="Eliminar actividad">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  `;
+  return div;
+}
+
+function alternarMateria(id) {
+  const cuerpo = document.getElementById('cuerpo-' + id);
+  const flecha = document.getElementById('flecha-' + id);
+  cuerpo.classList.toggle('expandida');
+  if (flecha) flecha.classList.toggle('abierta');
+}
+
+function eliminarMateria(id) {
+  if (!confirm('Se eliminará la materia y todas sus actividades registradas.')) return;
+  bd.materias = bd.materias.filter(m => m.id !== id);
+  persistirBD();
+  renderizarOrganizador();
+}
+
+function mostrarFormTarea(id) {
+  const form = document.getElementById('form-' + id);
+  form.classList.add('visible');
+  // Asegurar que el cuerpo esté expandido
+  const cuerpo = document.getElementById('cuerpo-' + id);
+  if (!cuerpo.classList.contains('expandida')) alternarMateria(id);
+  setTimeout(() => document.getElementById('nom-' + id).focus(), 50);
+}
+function ocultarFormTarea(id) {
+  document.getElementById('form-' + id).classList.remove('visible');
+}
+
+function crearTarea(materiaId) {
+  const nombre = document.getElementById('nom-' + materiaId).value.trim();
+  if (!nombre) { document.getElementById('nom-' + materiaId).focus(); return; }
+  const hora = document.getElementById('hora-' + materiaId).value.trim();
+  const ampm = document.getElementById('ampm-' + materiaId).value;
+  const mat = bd.materias.find(m => m.id === materiaId);
+  if (!mat) return;
+  mat.tareas.push({ id: uid(), nombre, hora, ampm, finalizada: false });
+  persistirBD();
+  ocultarFormTarea(materiaId);
+  document.getElementById('nom-' + materiaId).value = '';
+  document.getElementById('hora-' + materiaId).value = '';
+  renderizarTareas(materiaId);
+}
+
+function eliminarTarea(materiaId, tareaId) {
+  const mat = bd.materias.find(m => m.id === materiaId);
+  if (!mat) return;
+  mat.tareas = mat.tareas.filter(t => t.id !== tareaId);
+  persistirBD();
+  renderizarTareas(materiaId);
+}
+
+function finalizarTarea(materiaId, tareaId) {
+  materiaActivaId = materiaId;
+  tareaActivaId   = tareaId;
+  const mat   = bd.materias.find(m => m.id === materiaId);
+  const tarea = mat ? mat.tareas.find(t => t.id === tareaId) : null;
+  document.getElementById('referencia-tarea').textContent = tarea ? tarea.nombre : 'Actividad finalizada';
+  document.getElementById('rango-minutos').value = 3;
+  actualizarDuracion(3);
+  document.getElementById('modal-pausa').classList.add('visible');
+}
+
+// ════════════════════════════════════════
+// MODAL PAUSA
+// ════════════════════════════════════════
+function actualizarDuracion(val) {
+  document.getElementById('display-duracion').innerHTML = val + ' <span>min</span>';
+  segundosRestantes = parseInt(val) * 60;
+}
+function cerrarModalPausa() {
+  // Si se omite, marcar igual la tarea
+  if (materiaActivaId && tareaActivaId) {
+    const mat = bd.materias.find(m => m.id === materiaActivaId);
+    if (mat) {
+      const t = mat.tareas.find(t => t.id === tareaActivaId);
+      if (t) { t.finalizada = true; persistirBD(); renderizarTareas(materiaActivaId); }
+    }
+  }
+  document.getElementById('modal-pausa').classList.remove('visible');
+  materiaActivaId = null;
+  tareaActivaId   = null;
+}
+document.getElementById('modal-pausa').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-pausa')) cerrarModalPausa();
+});
+
+// ════════════════════════════════════════
+// PANTALLA DE DESCANSO
+// ════════════════════════════════════════
+function iniciarDescanso() {
+  // Marcar tarea como finalizada
+  if (materiaActivaId && tareaActivaId) {
+    const mat = bd.materias.find(m => m.id === materiaActivaId);
+    if (mat) {
+      const t = mat.tareas.find(t => t.id === tareaActivaId);
+      if (t) { t.finalizada = true; persistirBD(); renderizarTareas(materiaActivaId); }
+    }
+  }
+  // Texto del chip
+  const ref = document.getElementById('referencia-tarea').textContent;
+  document.getElementById('chip-tarea-activa').textContent = ref || 'Descanso activo';
+
+  document.getElementById('modal-pausa').classList.remove('visible');
+  document.getElementById('fin-descanso').classList.remove('visible');
+
+  irAGuia(0);
+  renderizarCronometro();
+  document.getElementById('pantalla-descanso').classList.add('visible');
+
+  clearInterval(intervaloTemporizador);
+  intervaloTemporizador = setInterval(() => {
+    segundosRestantes--;
+    renderizarCronometro();
+    if (segundosRestantes <= 0) {
+      clearInterval(intervaloTemporizador);
+      clearInterval(intervaloGuia);
+      document.getElementById('fin-descanso').classList.add('visible');
+    }
+  }, 1000);
+
+  // Avance automático de guías cada 35 s
+  clearInterval(intervaloGuia);
+  intervaloGuia = setInterval(() => moverGuia(1), 35000);
+}
+
+function renderizarCronometro() {
+  const m = Math.floor(segundosRestantes / 60);
+  const s = segundosRestantes % 60;
+  document.getElementById('display-cronometro').textContent =
+    String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function salirDescanso() {
+  clearInterval(intervaloTemporizador);
+  clearInterval(intervaloGuia);
+  document.getElementById('pantalla-descanso').classList.remove('visible');
+}
+function cerrarPantallaDescanso() {
+  salirDescanso();
+}
+
+// Carrusel de guías
+function moverGuia(direccion) {
+  irAGuia((guiaActual + direccion + 4) % 4);
+}
+function irAGuia(indice) {
+  guiaActual = indice;
+  document.querySelectorAll('.tarjeta-ergonomia').forEach((el, i) => {
+    el.classList.toggle('activa', i === indice);
+  });
+  document.querySelectorAll('.punto-carrusel').forEach((p, i) => {
+    p.classList.toggle('activo', i === indice);
+  });
+}
+
+// ════════════════════════════════════════
+// UTILIDADES
+// ════════════════════════════════════════
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function escapar(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function formatearHora(h, ampm) {
+  if (!h) return '';
+  return h.trim() + ' ' + ampm;
+}
+
+// ════════════════════════════════════════
+// INICIALIZACIÓN
+// ════════════════════════════════════════
+renderizarOrganizador();
+</script>
+</body>
+</html>
